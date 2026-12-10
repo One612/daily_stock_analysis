@@ -2802,7 +2802,17 @@ class GeminiAnalyzer:
 - 只有在跌破关键支撑、主力资金持续流出或风险显著放大时，才能给出卖出/减仓。
 - 必须输出 `dashboard.phase_decision` 七字段；盘中/午休/临近收盘要给出当前动作、观察条件和下一次检查点。
 - 建议输出可选展示字段 `dashboard.signal_attribution` 六字段；解释推荐理由的构成，包括技术指标、新闻舆情、基本面、市场环境的贡献度，以及最强看多/看空信号。
-- 盘前、非交易日或未知阶段不得伪造今日盘中走势；quote/daily_bars/technical 存在 stale、fallback、missing、fetch_failed、partial 或 estimated 时，`confidence_level` 不得为高。"""
+- 盘前、非交易日或未知阶段不得伪造今日盘中走势；quote/daily_bars/technical 存在 stale、fallback、missing、fetch_failed、partial 或 estimated 时，`confidence_level` 不得为高。
+
+- 【量价状态强制标签】：在 one_sentence（一句话核心结论）的最开头，必须先根据当日涨跌幅和量比打上量价标签（五选一）：
+  * 涨幅>0 且 量比>=1.1 -> 【放量上涨】
+  * 涨幅>0 且 量比<0.9 -> 【缩量上涨】
+  * 涨幅<0 且 量比>=1.1 -> 【放量下跌】
+  * 涨幅<0 且 量比<0.9 -> 【缩量下跌】
+  * 其他情况（量比在0.9~1.1之间或平盘）-> 【平量震荡】
+  示例："【放量上涨】多头排列延续，注意乖离率偏高勿追高。"
+  
+"""
 
     # English templates (REPORT_LANGUAGE=en/ko). They mirror LEGACY_DEFAULT_SYSTEM_PROMPT /
     # SYSTEM_PROMPT section by section so smaller models are not biased toward Chinese output
