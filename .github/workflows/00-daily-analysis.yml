@@ -1,9 +1,12 @@
 name: 每日股票分析
 
 on:
-  # 定时触发 - 每天北京时间 18:00 (UTC 10:00)
+  # 定时触发
   schedule:
-    - cron: '15 6 * * 1-5'     # 周一到周五，UTC 10:00 = 北京时间 18:00
+    # 北京时间工作日 13:57（盘中极速版：仅跑 5 只 ETF，避开大盘接口盘中卡死，确保 14:20 左右送达）
+    - cron: '57 5 * * 1-5'
+    # 北京时间工作日 18:07（盘后完整版：大盘复盘 + 5 只 ETF）
+    - cron: '07 10 * * 1-5'
   
   # 手动触发
   workflow_dispatch:
@@ -507,7 +510,11 @@ jobs:
           fi
 
           # 判断运行模式
-          MODE="${{ github.event.inputs.mode || 'full' }}"
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" = "57 5 * * 1-5" ]; then
+            MODE="stocks-only"
+          else
+            MODE="${{ github.event.inputs.mode || 'full' }}"
+          fi
           
           echo "=========================================="
           echo "🚀 A股自选股智能分析系统"
